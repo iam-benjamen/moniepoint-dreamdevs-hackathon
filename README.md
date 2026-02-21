@@ -20,10 +20,10 @@ transaction-analytics-service/
 ├── data/                                        # CSV files go here
 ├── src/main/java/com/moniepoint/analytics/
 │   ├── utils/
-│   │   ├── CsvImporter.java                     # Startup data ingestion
-│   │   └── CsvRowProcessor.java                 # Row validation and formatting
+│   │   ├── CsvImporter.java                     
+│   │   └── CsvRowProcessor.java                
 │   ├── controller/
-│   │   └── AnalyticsController.java             # REST endpoints
+│   │   └── AnalyticsController.java             
 │   ├── enums/
 │   │   ├── Channel.java
 │   │   ├── EventType.java
@@ -31,8 +31,8 @@ transaction-analytics-service/
 │   │   ├── Product.java
 │   │   └── Status.java
 │   ├── model/
-│   │   ├── File.java                            # Import tracking entity
-│   │   └── Transaction.java                     # Transaction entity
+│   │   ├── File.java                            
+│   │   └── Transaction.java                     
 │   ├── repository/
 │   │   ├── FileRepository.java
 │   │   └── TransactionRepository.java
@@ -113,7 +113,7 @@ GET http://localhost:8080/analytics/failure-rates
 - CSV data is assumed to contain no duplicate `event_id` entries
 
 ## Design Decisions
-
+- File ingestion is performed before Tomcat server startup
 - PostgreSQL `CopyManager` is used for bulk CSV ingestion for performance
 - Records with malformed timestamps are imported with a null timestamp and excluded from monthly analytics
 - Records with unrecognised enum values are imported with null for that field rather than skipping the row

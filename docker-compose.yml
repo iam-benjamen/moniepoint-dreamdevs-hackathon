@@ -3,9 +3,9 @@ services:
     image: postgres:16
     container_name: moniepoint_db
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: moniepoint
+      POSTGRES_USER: moniepoint
+      POSTGRES_PASSWORD: moniepoint
     ports:
       - "5432:5432"
     volumes:

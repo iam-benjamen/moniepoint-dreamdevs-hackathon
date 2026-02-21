@@ -112,10 +112,3 @@ Benchmarked on a local machine with Docker-hosted PostgreSQL:
 Import performance is achieved via PostgreSQL's native `CopyManager` bulk loading,
 which bypasses individual INSERT statements entirely. Files are processed sequentially,
 validated in memory, and streamed directly into the database in a single operation per file.
-
-## Running Against a Fresh Database
-```bash
-docker compose down -v
-docker compose up -d
-mvn spring-boot:run
-```

@@ -77,16 +77,40 @@ The application imports all CSV files before accepting requests. The API is avai
 
 ---
 
-## Endpoints
+## Endpoints and Responses
+
+### Top Merchant
 ```bash
 GET http://localhost:8080/analytics/top-merchant
+```
+
+### Monthly Active Merchants
+```bash
 GET http://localhost:8080/analytics/monthly-active-merchants
+```
+
+### Product Adoption
+```bash
 GET http://localhost:8080/analytics/product-adoption
+```
+```json
+{"POS": 15234, "AIRTIME": 12456, "BILLS": 10234}
+```
+
+### KYC Funnel
+```bash
 GET http://localhost:8080/analytics/kyc-funnel
+```
+
+### Failure Rates
+```bash
 GET http://localhost:8080/analytics/failure-rates
 ```
 
 ---
+
+## Assumptions
+- CSV data is assumed to contain no duplicate `event_id` entries
 
 ## Design Decisions
 
@@ -94,8 +118,6 @@ GET http://localhost:8080/analytics/failure-rates
 - Records with malformed timestamps are imported with a null timestamp and excluded from monthly analytics
 - Records with unrecognised enum values are imported with null for that field rather than skipping the row
 - Records missing `event_id` or `merchant_id` are skipped entirely
-- Duplicate `event_id` within the same file: first occurrence is kept, subsequent ones skipped
-- Duplicate `event_id` across different files: original record is kept
 - Unchanged files are skipped on restart using MD5 checksum comparison
 - Failed files are retried on next startup
 

@@ -86,45 +86,24 @@ public class CsvImporter {
 
         try (CSVReader reader = new CSVReader(new FileReader(filePath.toFile()))) {
             List<String[]> rows = reader.readAll();
-            Set<String> seenIds = new HashSet<>();
-
             for (int i = 1; i < rows.size(); i++) {
                 String cleanRow = rowProcessor.process(rows.get(i));
                 if (cleanRow == null) { counts[1]++; continue; }
-
-                String eventId = rows.get(i)[0].trim();
-                if (!seenIds.add(eventId)) { counts[1]++; continue; }
-
                 cleanCsv.append(cleanRow).append("\n");
                 counts[0]++;
             }
-
         } catch (IOException | CsvException e) {
             log.error("Failed to read file: {}", fileName, e);
             saveFileRecord(fileName, "FAILED", 0, 0, e.getMessage(), checksum);
             return;
         }
 
-        bulkInsert(fileName, cleanCsv.toString(), counts, checksum);
-    }
-
-    private void bulkInsert(String fileName, String cleanCsv, int[] counts, String checksum) {
         try (Connection conn = dataSource.getConnection()) {
-            conn.createStatement().execute(
-                    "CREATE TEMP TABLE IF NOT EXISTS transaction_staging (LIKE transaction INCLUDING ALL)");
-            conn.createStatement().execute("TRUNCATE transaction_staging");
-
             new CopyManager(conn.unwrap(BaseConnection.class)).copyIn("""
-                    COPY transaction_staging (event_id, merchant_id, event_timestamp, product,
-                    event_type, amount, status, channel, region, merchant_tier)
-                    FROM STDIN WITH (FORMAT csv, NULL '\\N')
-                    """, new StringReader(cleanCsv));
-
-            conn.createStatement().execute("""
-                    INSERT INTO transaction
-                    SELECT * FROM transaction_staging
-                    ON CONFLICT (event_id) DO NOTHING
-                    """);
+                COPY transaction (event_id, merchant_id, event_timestamp, product,
+                event_type, amount, status, channel, region, merchant_tier)
+                FROM STDIN WITH (FORMAT csv, NULL '\\N')
+                """, new StringReader(cleanCsv.toString()));
 
             saveFileRecord(fileName, "SUCCESS", counts[0], counts[1], null, checksum);
             log.info("Imported {} rows, skipped {} from {}", counts[0], counts[1], fileName);
